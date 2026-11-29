@@ -11,7 +11,7 @@
 <p align="center">
   <a href="release/dsh-side-chat-1.2.3.tgz"><img alt="Version 1.2.3" src="https://img.shields.io/badge/version-1.2.3-2563eb?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-111827?style=flat-square"></a>
-  <img alt="Tests 41 passing" src="https://img.shields.io/badge/tests-41%20passing-16a34a?style=flat-square">
+  <img alt="Tests 42 passing" src="https://img.shields.io/badge/tests-42%20passing-16a34a?style=flat-square">
   <img alt="DeepSeek Harness plugin" src="https://img.shields.io/badge/DeepSeek%20Harness-plugin-0ea5e9?style=flat-square">
 </p>
 
@@ -56,7 +56,22 @@
 
 本次适配目标为 DSH `0.2.2-rc.5`（预发布版）；验证范围见[兼容性记录](docs/compatibility/dsh-0.2.2-rc.5.md)。
 
-下载已经构建好的插件：优先从 [GitHub Releases](https://github.com/xlennart/dsh-side-chat/releases/latest) 获取最新包，也可以直接使用仓库内 `release/` 目录；安装时不需要再次运行构建脚本：
+推荐通过 npm 的作用域包安装和升级：
+
+```powershell
+dsh plugin --profile web add @xlennart/dsh-side-chat
+dsh plugin --profile web update @xlennart/dsh-side-chat
+```
+
+从 1.2.2 及更早的无作用域 GitHub/tgz 安装迁移时，先运行 `dsh plugin --profile web remove dsh-side-chat`，再添加上述作用域包。移除的是插件注册，不会删除已保留的侧聊历史；不要同时启用两种包名。
+
+可直接安装固定版本的 GitHub Release URL，无需先手动下载，也不会执行源码构建：
+
+```powershell
+dsh plugin --profile web add https://github.com/xlennart/dsh-side-chat/releases/download/v1.2.3/dsh-side-chat-1.2.3.tgz --ignore-scripts
+```
+
+也提供 [GitHub Releases](https://github.com/xlennart/dsh-side-chat/releases/latest) 安装包。npm 上无作用域的 `dsh-side-chat` 属于其他作者，并非本仓库插件；本项目的 npm 名称是 `@xlennart/dsh-side-chat`。也可以下载包后从本地安装：
 
 ```powershell
 # 从 GitHub Release 下载后：
@@ -92,7 +107,7 @@ pnpm --dir $DshSource dsh web
 
 ```powershell
 npm test
-pnpm --dir $DshSource dsh plugin --profile web update dsh-side-chat
+pnpm --dir $DshSource dsh plugin --profile web add $PluginSource --ignore-scripts
 ```
 
 `npm test` 会构建动态产物、正式本地包，并运行 core、host integration、client contract 与 smoke tests。
@@ -180,16 +195,16 @@ release/              可直接安装的预构建插件包
 
 ## 升级或卸载
 
-替换 `release/` 中的安装包后更新插件，并重启 DSH Web：
+升级 GitHub Release 安装时，重新添加目标版本的 URL 或本地安装包，然后重启 DSH Web。不要对 tgz 安装运行 registry 的 `update dsh-side-chat`：它不会获取本仓库的新 Release，且 npm 的同名包属于其他项目。
 
 ```powershell
-dsh plugin --profile web update dsh-side-chat
+dsh plugin --profile web add https://github.com/xlennart/dsh-side-chat/releases/download/v1.2.3/dsh-side-chat-1.2.3.tgz --ignore-scripts
 ```
 
 卸载插件：
 
 ```powershell
-dsh plugin --profile web remove dsh-side-chat
+dsh plugin --profile web remove @xlennart/dsh-side-chat
 ```
 
 ## License

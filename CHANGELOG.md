@@ -2,6 +2,8 @@
 
 ## 1.2.3 (2026-11-29)
 
+- Publish as @xlennart/dsh-side-chat to avoid the unrelated unscoped npm package; preserve runtime identifiers and retained sessions. Add direct Release URL installation and correct tgz upgrade instructions (issue #3).
+- Add an opt-in GitHub Actions npm trusted-publisher workflow with exact tag/version checks. Configure the trusted publisher before manually dispatching it for a future release.
 - Verify compatibility with official DSH 0.2.2-rc.5 through an isolated Web profile and the packaged plugin.
 - Align the embedded side pane's native transcript and composer width axis with the main pane, including 16px composer clearance and measured adaptive width. Keep embedded occurrence semantics for native paste routing.
 - Preserve the existing 41 passing tests; verify quote acceptance, parent-context tool execution, retained history, main-draft isolation and 1908px/900px UI geometry through ego-browser.

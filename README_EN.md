@@ -11,7 +11,7 @@
 <p align="center">
   <a href="release/dsh-side-chat-1.2.3.tgz"><img alt="Version 1.2.3" src="https://img.shields.io/badge/version-1.2.3-2563eb?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-111827?style=flat-square"></a>
-  <img alt="Tests 41 passing" src="https://img.shields.io/badge/tests-41%20passing-16a34a?style=flat-square">
+  <img alt="Tests 42 passing" src="https://img.shields.io/badge/tests-42%20passing-16a34a?style=flat-square">
   <img alt="DeepSeek Harness plugin" src="https://img.shields.io/badge/DeepSeek%20Harness-plugin-0ea5e9?style=flat-square">
 </p>
 
@@ -56,7 +56,22 @@ Requirements: Node.js 24.9 or later and a DeepSeek Harness installation that can
 
 This update targets DSH `0.2.2-rc.5` (prerelease). See the [compatibility record](docs/compatibility/dsh-0.2.2-rc.5.md) for the verification scope.
 
-Download the prebuilt package from [GitHub Releases](https://github.com/xlennart/dsh-side-chat/releases/latest), or use the copy in the repository's `release/` directory. Installation does not need to run the build again:
+Install and update the scoped npm package:
+
+```powershell
+dsh plugin --profile web add @xlennart/dsh-side-chat
+dsh plugin --profile web update @xlennart/dsh-side-chat
+```
+
+To migrate a 1.2.2 or earlier unscoped GitHub/tgz installation, first run `dsh plugin --profile web remove dsh-side-chat`, then add the scoped package above. Removing the plugin registration does not delete retained side-chat history. Do not enable both package identities together.
+
+Install a pinned GitHub Release URL directly, without a manual download or source build:
+
+```powershell
+dsh plugin --profile web add https://github.com/xlennart/dsh-side-chat/releases/download/v1.2.3/dsh-side-chat-1.2.3.tgz --ignore-scripts
+```
+
+Prebuilt packages are also available from [GitHub Releases](https://github.com/xlennart/dsh-side-chat/releases/latest). The unscoped npm package `dsh-side-chat` belongs to another author; this project's npm identity is `@xlennart/dsh-side-chat`. You can also download the package and install it locally:
 
 ```powershell
 # After downloading from GitHub Releases:
@@ -92,7 +107,7 @@ For an existing installation:
 
 ```powershell
 npm test
-pnpm --dir $DshSource dsh plugin --profile web update dsh-side-chat
+pnpm --dir $DshSource dsh plugin --profile web add $PluginSource --ignore-scripts
 ```
 
 `npm test` builds the dynamic output and formal local package, then runs the core, host integration, client contract, and smoke tests.
@@ -180,16 +195,16 @@ The repository intentionally contains both the unbuilt source and prebuilt plugi
 
 ## Upgrade or Remove
 
-Replace the package under `release/`, update the plugin, and restart DSH Web:
+For GitHub Release installs, re-add the target version's URL or local archive, then restart DSH Web. Do not use the registry command `update dsh-side-chat` for a tgz install: it does not fetch this repository's releases, and the unscoped registry name belongs to another project.
 
 ```powershell
-dsh plugin --profile web update dsh-side-chat
+dsh plugin --profile web add https://github.com/xlennart/dsh-side-chat/releases/download/v1.2.3/dsh-side-chat-1.2.3.tgz --ignore-scripts
 ```
 
 Remove the plugin with:
 
 ```powershell
-dsh plugin --profile web remove dsh-side-chat
+dsh plugin --profile web remove @xlennart/dsh-side-chat
 ```
 
 ## License

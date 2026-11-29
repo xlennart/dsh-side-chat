@@ -10,6 +10,15 @@ test('formal host exposes a normal DSH package face', () => {
   assert.ok(formalHost.inject.includes('agentPresets'))
 })
 
+test('public npm identity and bundle resolution use the same scoped package', async () => {
+  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
+  const patch = await readFile(new URL('../cordis.patch.yml', import.meta.url), 'utf8')
+  assert.equal(pkg.name, '@xlennart/dsh-side-chat')
+  assert.equal(pkg.publishConfig.access, 'public')
+  assert.match(patch, /name: ['"]?@xlennart\/dsh-side-chat['"]?/)
+  assert.equal(formalHost.name, 'dsh-side-chat', 'preserve the Cordis runtime identity')
+})
+
 test('portable client contains no absolute source checkout path', async () => {
   const client = await readFile(new URL('../dist/formal-client.cjs', import.meta.url), 'utf8')
   assert.ok(client.length > 1000)

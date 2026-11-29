@@ -1,0 +1,35 @@
+name: Publish npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (for example v1.2.3)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Verify release identity
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: node dev/verify-npm-release.mjs
+      - run: npm ci
+      - run: npm test
+      - name: Publish with trusted publisher
+        env:
+          NPM_DIST_TAG: ${{ env.NPM_DIST_TAG }}
+        run: npm publish --ignore-scripts --access public --provenance --tag "$NPM_DIST_TAG"

@@ -31,7 +31,7 @@ rc.5 将 embedded composer 默认横向留白设为 8px，宽度上限也与主�
 
 验证包括：
 
-- `npm test`：41 项全通过，基线无失败。
+- `npm test`：基线 41 项全通过；npm 作用域迁移增加包名/patch 解析一致性回归后，42 项全通过。
 - 原发布包在官方 rc.5 新 profile 冷启动，主会话产生已知事实，侧聊实际调用 side_chat_context 并拿到父事件后回复。
 - 选中文字、引用到侧聊并发送；接收后侧输入和引用清空，主草稿保留。
 - 布局修正后重新打包安装、冷重启并回放同一段历史；原侧聊回复与主草稿恢复，侧聊行隐藏。
@@ -48,3 +48,7 @@ rc.5 将 embedded composer 默认横向留白设为 8px，宽度上限也与主�
 未验证：Better Sidebar 融合、真实模型网络、alpha.3、全部历史 engine 范围、用户自定义会话宽度偏好同步。用户正式 Web/Desktop 的全量健康状态不包含在本次隔离验收结论中。
 
 回退可恢复基线提交对应 Side Chat 文件或重新安装 1.2.2 安装包；本任务不改动用户宿主源码或其他插件。发布与实际 profile 安装状态须另行核实，不由本兼容性报告代替。
+
+## issue #3：可更新的 npm 分发
+
+确认无作用域 npm 包由其他作者持有。本版分发包改名为 `@xlennart/dsh-side-chat`，root manifest 和 Cordis patch 使用同一安装名；内部 Cordis runtime name、工具、设置及 `sidechat-` 历史身份保持不变。旧安装应先移除旧 bundle 注册再添加新包，避免重复挂载。README 分别给出 npm registry update 与固定版本 GitHub tgz re-add，避免把两种升级机制混用。可选 npm OIDC 工作流及配置说明见 docs/NPM-PUBLISH.md。
