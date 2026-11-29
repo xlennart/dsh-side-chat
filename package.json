@@ -1,6 +1,6 @@
 {
   "name": "dsh-side-chat",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "DeepSeek Harness 原生并排侧聊：独立会话、按需主会话上下文、原生会话 UI 与可配置生命周期。",
   "license": "MIT",
   "repository": {

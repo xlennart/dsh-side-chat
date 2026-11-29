@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.3 (2026-11-29)
+
+- Verify compatibility with official DSH 0.2.2-rc.5 through an isolated Web profile and the packaged plugin.
+- Align the embedded side pane's native transcript and composer width axis with the main pane, including 16px composer clearance and measured adaptive width. Keep embedded occurrence semantics for native paste routing.
+- Preserve the existing 41 passing tests; verify quote acceptance, parent-context tool execution, retained history, main-draft isolation and 1908px/900px UI geometry through ego-browser.
+- Record exact target identity, applicable upstream changes and local environment diagnostics in docs/compatibility/dsh-0.2.2-rc.5.md.
+
 ## 1.2.2 (2026-11-05)
 
 - Forward DSH 0.2.2 Host acceptance callbacks through the Side Chat prompt projection so the native composer settles before the message echo.

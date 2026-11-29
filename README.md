@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="release/dsh-side-chat-1.2.2.tgz"><img alt="Version 1.2.2" src="https://img.shields.io/badge/version-1.2.2-2563eb?style=flat-square"></a>
+  <a href="release/dsh-side-chat-1.2.3.tgz"><img alt="Version 1.2.3" src="https://img.shields.io/badge/version-1.2.3-2563eb?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-111827?style=flat-square"></a>
   <img alt="Tests 41 passing" src="https://img.shields.io/badge/tests-41%20passing-16a34a?style=flat-square">
   <img alt="DeepSeek Harness plugin" src="https://img.shields.io/badge/DeepSeek%20Harness-plugin-0ea5e9?style=flat-square">
@@ -33,7 +33,7 @@
 
 ## 先看这里
 
-- **想直接使用：** 下载 [`release/dsh-side-chat-1.2.2.tgz`](release/dsh-side-chat-1.2.2.tgz)，按下方命令安装。
+- **想直接使用：** 下载 [`release/dsh-side-chat-1.2.3.tgz`](release/dsh-side-chat-1.2.3.tgz)，按下方命令安装。
 - **想参与开发：** 克隆仓库后运行 `npm test`，它会构建插件并执行全部回归测试。
 - **它解决什么：** 在不离开主会话的情况下，打开一个可以独立提问、调用工具和修改工作区的原生 DSH 会话。
 - **最重要的边界：** 主会话与侧聊共享工作区，但 transcript 相互独立；侧聊不会自动复制整段主对话。
@@ -54,16 +54,16 @@
 
 要求：Node.js 24.9 或更高版本，以及能够加载 Web 插件的 DeepSeek Harness。
 
-本次适配目标为 DSH `0.2.2-rc.1`（预发布版）；验证范围见[兼容性记录](docs/compatibility/dsh-0.2.2-rc.1.md)。
+本次适配目标为 DSH `0.2.2-rc.5`（预发布版）；验证范围见[兼容性记录](docs/compatibility/dsh-0.2.2-rc.5.md)。
 
 下载已经构建好的插件：优先从 [GitHub Releases](https://github.com/xlennart/dsh-side-chat/releases/latest) 获取最新包，也可以直接使用仓库内 `release/` 目录；安装时不需要再次运行构建脚本：
 
 ```powershell
 # 从 GitHub Release 下载后：
-dsh plugin --profile web add .\dsh-side-chat-1.2.2.tgz
+dsh plugin --profile web add .\dsh-side-chat-1.2.3.tgz
 
 # 或使用仓库内副本：
-dsh plugin --profile web add .\release\dsh-side-chat-1.2.2.tgz
+dsh plugin --profile web add .\release\dsh-side-chat-1.2.3.tgz
 ```
 
 从希望 Agent 操作的工程目录启动 DSH：
