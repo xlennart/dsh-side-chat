@@ -52,3 +52,5 @@ rc.5 将 embedded composer 默认横向留白设为 8px，宽度上限也与主�
 ## issue #3：可更新的 npm 分发
 
 确认无作用域 npm 包由其他作者持有。本版分发包改名为 `@xlennart/dsh-side-chat`，root manifest 和 Cordis patch 使用同一安装名；内部 Cordis runtime name、工具、设置及 `sidechat-` 历史身份保持不变。旧安装应先移除旧 bundle 注册再添加新包，避免重复挂载。README 分别给出 npm registry update 与固定版本 GitHub tgz re-add，避免把两种升级机制混用。可选 npm OIDC 工作流及配置说明见 docs/NPM-PUBLISH.md。
+
+构建后的浏览器模块也必须以作用域包名调用 `__ModuleLoader__.load`，否则宿主名册等待新名而模块注册旧名，UI 不会挂载。新增回归直接执行实际 bundle 的注册入口，修复前复现 id 不一致，修复后通过；保留独立的内部 Cordis runtime name。作用域包重新经过原生宿主冷启动和消息→工具→回复流程验证。
