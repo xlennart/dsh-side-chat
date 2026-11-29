@@ -165,7 +165,8 @@ writeFileSync(join(packageRoot, 'package.json'), JSON.stringify({
     },
   },
 }, null, 2) + '\n')
-cpSync(join(root, 'cordis.patch.yml'), join(packageRoot, 'cordis.patch.yml'), { force: true })
+// Local development identity is separate from the public scoped distribution.
+writeFileSync(join(packageRoot, 'cordis.patch.yml'), `- insert:\n    - id: side-chat\n      name: ${packageName}\n`)
 
 const clientBody = clientSource.replace(
   clientMarker,

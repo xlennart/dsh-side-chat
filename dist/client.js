@@ -14,6 +14,7 @@ const CSS = `
 .dsh-sc-column-side:has(header [data-side-chat-utilities])>.dsh-sc-factory-controls{display:none}
 .dsh-sc-column>[data-phase],.dsh-sc-column>[data-conversation-content]{flex:1;min-height:0}
 .dsh-sc-column-side [data-conversation-scroll]>[data-composer-seat]{margin-top:auto}
+.dsh-sc-root-split .dsh-sc-column-side[data-side-chat-renderer="factory"] [data-conversation-region="chat"]{--dsh-chat-content-width:var(--dsh-chat-user-width,clamp(680px,calc(var(--dsh-sc-column-width,0px)*0.64),920px));--dsh-composer-card-max-width:calc(var(--dsh-chat-content-width) + 32px);--dsh-composer-side-clearance:16px}
 .dsh-sc-resizer{position:relative;z-index:1;flex:0 0 7px;margin:0 -3px;cursor:col-resize;touch-action:none;outline:none}
 .dsh-sc-resizer::after{content:'';position:absolute;top:0;bottom:0;left:3px;width:1px;background:var(--dsw-alias-border-l2);transition:width .12s,background .12s}
 .dsh-sc-resizer:hover::after,.dsh-sc-resizer:focus-visible::after{left:2px;width:3px;background:var(--dsw-alias-state-business-primary)}
@@ -973,10 +974,12 @@ function ParallelConversation(props) {
     if (!sideVisible || root === null) return undefined
     const headers = [root.querySelector('.dsh-sc-column-main header'), root.querySelector('.dsh-sc-column-side header')]
     if (headers.some(header => header === null)) return undefined
+    const sideColumn = root.querySelector('.dsh-sc-column-side')
     const originals = headers.map(header => header.style.minHeight)
     let frame
     let applied
     const measure = () => {
+      sideColumn?.style.setProperty('--dsh-sc-column-width', `${sideColumn.getBoundingClientRect().width}px`)
       headers.forEach((header, index) => { header.style.minHeight = originals[index] })
       const height = Math.max(...headers.map(header => header.getBoundingClientRect().height))
       applied = `${height}px`
@@ -995,6 +998,7 @@ function ParallelConversation(props) {
       cancelAnimationFrame(frame)
       observer.disconnect()
       root.removeAttribute('data-side-chat-align-headers')
+      sideColumn?.style.removeProperty('--dsh-sc-column-width')
       headers.forEach((header, index) => {
         if (header.style.minHeight === applied) header.style.minHeight = originals[index]
       })
