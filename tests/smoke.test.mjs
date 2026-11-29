@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import { runInNewContext } from 'node:vm'
 import * as formalHost from '../dist/formal-host.mjs'
 
 test('formal host exposes a normal DSH package face', () => {
@@ -17,6 +18,10 @@ test('public npm identity and bundle resolution use the same scoped package', as
   assert.equal(pkg.publishConfig.access, 'public')
   assert.match(patch, /name: ['"]?@xlennart\/dsh-side-chat['"]?/)
   assert.equal(formalHost.name, 'dsh-side-chat', 'preserve the Cordis runtime identity')
+  const client = await readFile(new URL('../dist/formal-client.cjs', import.meta.url), 'utf8')
+  let registration
+  runInNewContext(client, { __ModuleLoader__: { load: value => { registration = value } } })
+  assert.equal(registration?.id, pkg.name, 'the real browser module id must match the package boot roster')
 })
 
 test('portable client contains no absolute source checkout path', async () => {

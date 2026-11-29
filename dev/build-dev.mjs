@@ -13,11 +13,12 @@ import { fileURLToPath } from 'node:url'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const devRoot = join(root, 'dev')
 const packageName = process.env.DSH_SIDE_CHAT_PACKAGE_ID ?? 'dsh-side-chat-dev'
-if (!/^dsh-side-chat(?:-dev)?$/.test(packageName)) {
+if (packageName !== '@xlennart/dsh-side-chat' && !/^dsh-side-chat(?:-dev)?$/.test(packageName)) {
   throw new Error(`unsupported local package id: ${packageName}`)
 }
 const packageRoot = join(devRoot, 'node_modules', packageName)
 const sandboxPackageRoot = join(devRoot, 'dsh-home', 'profiles', 'web', 'node_modules', packageName)
+const runtimeName = process.env.DSH_SIDE_CHAT_RUNTIME_ID ?? packageName
 
 const normalizeNewlines = source => source.replace(/\r\n/g, '\n')
 
@@ -41,7 +42,7 @@ if (!clientSource.includes(clientMarker)) {
 const hostPrelude = `import { lstat, rmdir, unlink } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, resolve } from 'node:path'
 
-export const name = '${packageName}'
+export const name = '${runtimeName}'
 export const inject = ['sessionQuery', 'sessionPersistence', 'sessions', 'agents', 'agentPresets', 'workspaceRegistry', 'connection']
 
 const sideChatHandlers = new Map()
