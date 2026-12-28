@@ -877,7 +877,7 @@ function IntegratedSidebarConversation({ scope }) {
     }
     let retained
     try {
-      retained = sessionsService?.retain?.(sideId, { source: 'sideChatBetterSidebar' })
+      retained = sessionsService?.retain?.(sideId, { source: 'sideChatBetterSidebar', facets: { conversation: true } })
         ?? sessionsService?.retainAgentScope?.(sideId)
       setReference(retained)
       void Promise.resolve(retained?.ready ?? retained?.binding?.session?.open?.()).catch(error => {
@@ -1019,7 +1019,7 @@ function ParallelConversation(props) {
       let reference
       let ready
       try {
-        reference = sessionsService?.retain?.(sideId, { source: 'sideChat' })
+        reference = sessionsService?.retain?.(sideId, { source: 'sideChat', facets: { conversation: true } })
         ready = reference?.ready
       } catch (error) {
         try {
@@ -1031,7 +1031,7 @@ function ParallelConversation(props) {
         }
       }
       if (reference === undefined) {
-        update({ error: 'DSH 0.2 无法保留侧聊会话', errorParentId: props.sessionId })
+        update({ error: 'DSH 无法保留侧聊会话', errorParentId: props.sessionId })
         return undefined
       }
       setSideBinding({ kind: 'factory', sideId, reference })
@@ -1311,10 +1311,15 @@ function adoptNativeConversation(slots, timer, {
 }
 
 return {
-  inject: ['slots', 'timer', 'sessions', 'conversation'],
+  inject: ['slots', 'sessions', 'conversation'],
   apply(ctx) {
     const slots = ctx.get('slots')
-    const timer = ctx.get('timer')
+    const timer = {
+      setTimeout(callback, delay) {
+        const id = globalThis.setTimeout(callback, delay)
+        return () => globalThis.clearTimeout(id)
+      },
+    }
     sessionsService = ctx.get('sessions')
     const releasePromptProjection = installSidePromptProjection(ctx.get('conversation'))
     styles.insert(CSS)

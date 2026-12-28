@@ -120,7 +120,9 @@ test('side session uses framework BindingContext provider and arbitrary provideI
   assert.match(client, /function projectSideProvideInfo/)
   assert.match(client, /getSnapshot: \(\) => projectSideSession\(source\.getSnapshot\(\)\)/)
   assert.match(client, /composerPhase: 'active'/)
-  assert.match(client, /sessionsService\?\.retain\?\.\(sideId, \{ source: 'sideChat' \}\)/)
+  for (const source of ['sideChat', 'sideChatBetterSidebar']) {
+    assert.ok(client.includes("sessionsService?.retain?.(sideId, { source: '" + source + "', facets: { conversation: true } })"))
+  }
   assert.match(client, /sessionsService\?\.retainAgentScope\?\.\(sideId\)/)
   assert.match(client, /h\(SessionProvider, \{ session: reference/)
   assert.match(client, /renderFactorySlot\('conversation\.content'/)

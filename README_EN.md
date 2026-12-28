@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="release/dsh-side-chat-1.2.3.tgz"><img alt="Version 1.2.3" src="https://img.shields.io/badge/version-1.2.3-2563eb?style=flat-square"></a>
+  <a href="release/dsh-side-chat-1.2.4.tgz"><img alt="Version 1.2.4" src="https://img.shields.io/badge/version-1.2.4-2563eb?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-111827?style=flat-square"></a>
   <img alt="Tests 42 passing" src="https://img.shields.io/badge/tests-42%20passing-16a34a?style=flat-square">
   <img alt="DeepSeek Harness plugin" src="https://img.shields.io/badge/DeepSeek%20Harness-plugin-0ea5e9?style=flat-square">
@@ -33,7 +33,7 @@
 
 ## Start Here
 
-- **Just use it:** download [`release/dsh-side-chat-1.2.3.tgz`](release/dsh-side-chat-1.2.3.tgz) and install it with the command below.
+- **Just use it:** download [`release/dsh-side-chat-1.2.4.tgz`](release/dsh-side-chat-1.2.4.tgz) and install it with the command below.
 - **Develop it:** clone the repository, run `npm test`, and let the same command build the plugin and run the regression suite.
 - **What it solves:** open a native DSH session that can ask questions, use tools, and work in the project without leaving the main conversation.
 - **The key boundary:** the main session and side chat share a workspace but keep independent transcripts; the side chat does not automatically copy the full parent conversation.
@@ -54,7 +54,7 @@ The main conversation and side chat use the same native DSH interface. The divid
 
 Requirements: Node.js 24.9 or later and a DeepSeek Harness installation that can load Web plugins.
 
-This update targets DSH `0.2.2-rc.5` (prerelease). See the [compatibility record](docs/compatibility/dsh-0.2.2-rc.5.md) for the verification scope.
+This update targets DSH `0.4.0-rc.1` (prerelease). See the [compatibility record](docs/compatibility/dsh-0.4.0-rc.1.md) for the verification scope.
 
 Install and update the scoped npm package:
 
@@ -68,17 +68,17 @@ To migrate a 1.2.2 or earlier unscoped GitHub/tgz installation, first run `dsh p
 Install a pinned GitHub Release URL directly, without a manual download or source build:
 
 ```powershell
-dsh plugin --profile web add https://github.com/xlennart/dsh-side-chat/releases/download/v1.2.3/dsh-side-chat-1.2.3.tgz --ignore-scripts
+dsh plugin --profile web add https://github.com/xlennart/dsh-side-chat/releases/download/v1.2.4/dsh-side-chat-1.2.4.tgz --ignore-scripts
 ```
 
 Prebuilt packages are also available from [GitHub Releases](https://github.com/xlennart/dsh-side-chat/releases/latest). The unscoped npm package `dsh-side-chat` belongs to another author; this project's npm identity is `@xlennart/dsh-side-chat`. You can also download the package and install it locally:
 
 ```powershell
 # After downloading from GitHub Releases:
-dsh plugin --profile web add .\dsh-side-chat-1.2.3.tgz
+dsh plugin --profile web add .\dsh-side-chat-1.2.4.tgz
 
 # Or use the in-repo copy:
-dsh plugin --profile web add .\release\dsh-side-chat-1.2.3.tgz
+dsh plugin --profile web add .\release\dsh-side-chat-1.2.4.tgz
 ```
 
 Start DSH from the project that you want the Agent to work in:
@@ -198,7 +198,7 @@ The repository intentionally contains both the unbuilt source and prebuilt plugi
 For GitHub Release installs, re-add the target version's URL or local archive, then restart DSH Web. Do not use the registry command `update dsh-side-chat` for a tgz install: it does not fetch this repository's releases, and the unscoped registry name belongs to another project.
 
 ```powershell
-dsh plugin --profile web add https://github.com/xlennart/dsh-side-chat/releases/download/v1.2.3/dsh-side-chat-1.2.3.tgz --ignore-scripts
+dsh plugin --profile web add https://github.com/xlennart/dsh-side-chat/releases/download/v1.2.4/dsh-side-chat-1.2.4.tgz --ignore-scripts
 ```
 
 Remove the plugin with:

@@ -273,12 +273,16 @@ function normalizeContextRequest(input) {
       if (agentPresets !== undefined && typeof agentPresets.mount === 'function') {
         await agentPresets.mount(childCtx, preset)
       }
-      childCtx.systemPrompt.section({
+      installRelationship(childCtx, parent.id, preset)
+    }
+
+    function installRelationship(childCtx, parentId, preset) {
+      const removePrompt = childCtx.systemPrompt.section({
         name: 'dsh-side-chat:relationship',
         order: 85,
-        text: sidePrompt(parent.id, preset),
+        text: sidePrompt(parentId, preset),
       })
-      childCtx.tools.register({
+      const removeTool = childCtx.tools.register({
         name: 'side_chat_context',
         description: 'Read a focused, bounded excerpt from the main conversation. Use this whenever the side-chat request depends on the main conversation, its files, tool results, decisions, or selected text.',
         parameters: {
@@ -305,8 +309,12 @@ function normalizeContextRequest(input) {
           },
           render: (_args, value) => [{ type: 'text', text: value.context }],
         },
-        execute: args => readParentContext(parent.id, args),
+        execute: args => readParentContext(parentId, args),
       })
+      return () => {
+        removeTool()
+        removePrompt()
+      }
     }
 
     async function retainedHeader(parentSessionId, preset) {
@@ -325,7 +333,9 @@ function normalizeContextRequest(input) {
       const knownId = byParent.get(parentSessionId)
       if (knownId !== undefined) {
         const known = handles.get(knownId)
-        if (known?.agent?.session?.header?.agentPreset === preset) return { handle: known, resumed: true }
+        if (known?.borrowed && agents.get(knownId) !== known.agent) {
+          await release(knownId)
+        } else if (known?.agent?.session?.header?.agentPreset === preset) return { handle: known, resumed: true }
       }
 
       const parent = await parentAgent(parentSessionId)
@@ -333,7 +343,13 @@ function normalizeContextRequest(input) {
       if (retained !== undefined) {
         const live = agents.get(retained.id)
         if (live !== undefined) {
-          return { handle: { agent: live, dispose: async () => {} }, resumed: true, borrowed: true }
+          // Web can restore a side before we open it. Only own our additions,
+          // never remount its preset or dispose the host's Agent.
+          const dispose = live.ctx.tools.get('side_chat_context') === undefined
+            ? installRelationship(live.ctx, parentSessionId, preset)
+            : () => {}
+          const handle = { agent: live, borrowed: true, dispose }
+          return { handle: remember(parentSessionId, handle), resumed: true }
         }
         const handle = await agents.resume({
           resumeSessionId: retained.id,
@@ -364,9 +380,13 @@ function normalizeContextRequest(input) {
       // Archival now gates Agent execution. Unarchive retained legacy sides too;
       // the Client hides Side Chat rows through the public sidebar row seat.
       await requireService(workspaceRegistry, 'workspaceRegistry').unarchiveSession(child.id)
-      const cwd = child.session?.header?.cwd
-      if (cwd !== undefined && typeof workspaceRegistry.resolveByPath === 'function') {
-        const workspace = await workspaceRegistry.resolveByPath(cwd)
+      // Multiple workspaces can now share a directory. Preserve existing
+      // membership and inherit the parent's workspace by session identity.
+      if (!workspaceRegistry.resolveBySession?.(child.id)) {
+        const cwd = child.session?.header?.cwd
+        const workspace = typeof workspaceRegistry.resolveBySession === 'function'
+          ? workspaceRegistry.resolveBySession(request.parentSessionId)
+          : cwd === undefined ? undefined : await workspaceRegistry.resolveByPath?.(cwd)
         if (workspace !== undefined) await workspace.attachSession(child.id)
       }
       return {
@@ -380,9 +400,9 @@ function normalizeContextRequest(input) {
     async function release(sessionId) {
       const handle = handles.get(sessionId)
       if (handle === undefined) return
-      if (sessions !== undefined && typeof sessions.flush === 'function') {
+      if (!handle.borrowed && sessions !== undefined && typeof sessions.flush === 'function') {
         await sessions.flush(handle.agent.session)
-      } else if (typeof persistence?.flush === 'function') {
+      } else if (!handle.borrowed && typeof persistence?.flush === 'function') {
         await persistence.flush()
       }
       await handle.dispose()
@@ -409,6 +429,22 @@ function normalizeContextRequest(input) {
       const header = live?.session?.header ?? stored?.header
       if (header === undefined || !String(header.id).startsWith(SIDE_ID_PREFIX)) {
         throw new SideChatError('not-side-chat', '拒绝删除非侧聊会话')
+      }
+      // The registry coordinates live owners, persistence locks and workspace
+      // membership. Never unlink files behind it if native deletion fails.
+      if (typeof workspaceRegistry.deleteSession === 'function') {
+        await release(sessionId)
+        try {
+          const removed = await workspaceRegistry.deleteSession(sessionId)
+          if (!removed.includes(sessionId)) throw new Error('宿主未确认删除')
+          return { sessionId, mode, deleted: true }
+        } catch (error) {
+          return { sessionId, mode, deleted: false, warning: `未能确认删除侧聊：${error instanceof Error ? error.message : String(error)}` }
+        }
+      }
+      if (live !== undefined && (handle === undefined || handle.borrowed)) {
+        await release(sessionId)
+        return { sessionId, mode, deleted: false, warning: '宿主仍在使用此侧聊，已关闭并保留数据' }
       }
       const location = stored?.location ?? persistence?.locate?.(header)
       if (location === undefined || location.kind !== 'jsonl') {
