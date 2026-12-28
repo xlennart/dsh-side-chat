@@ -21,6 +21,10 @@ test('public npm identity and bundle resolution use the same scoped package', as
   const client = await readFile(new URL('../dist/formal-client.cjs', import.meta.url), 'utf8')
   let registration
   runInNewContext(client, { __ModuleLoader__: { load: value => { registration = value } } })
+  const plugin = registration.factory(() => ({}))
+  assert.ok(!plugin.inject.includes('timer'), 'DSH 0.4 Web does not provide timer')
+  assert.ok(plugin.inject.includes('connection'))
+  assert.ok(pkg.engines.dsh.split(' || ').includes('0.4.0-rc.1'))
   assert.equal(registration?.id, pkg.name, 'the real browser module id must match the package boot roster')
 })
 

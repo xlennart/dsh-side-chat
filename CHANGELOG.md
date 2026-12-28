@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.4 (2026-12-28)
+
+- Support DSH 0.4.0-rc.1 without a version exemption. Use a cancellable browser timeout so Web can activate Side Chat without the timer service.
+- Retain the conversation facet for both split and sidebar views so DSH renders live replies and history.
+- Follow the parent session's workspace when multiple workspaces share a directory. Keep existing side session ownership.
+- Restore the context tool on Web-owned agents and use native workspace deletion when available.
+
 ## 1.2.3 (2026-11-29)
 
 - Publish as @xlennart/dsh-side-chat to avoid the unrelated unscoped npm package; preserve runtime identifiers and retained sessions. Add direct Release URL installation and correct tgz upgrade instructions (issue #3).

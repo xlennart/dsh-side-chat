@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { apply } from '../dist/formal-host.mjs'
 
-function fixture({ coldParent = false, modern = false, retained = false, artifactRoot, defaultModel } = {}) {
+function fixture({ coldParent = false, modern = false, retained = false, artifactRoot, defaultModel, resolveBySession, restored, deleteSession } = {}) {
   const handlers = new Map()
   const registrations = { sections: [], tools: [] }
   const unarchivedSessionIds = []
@@ -36,11 +36,12 @@ function fixture({ coldParent = false, modern = false, retained = false, artifac
     sessions: { flush: async () => {} },
     agentPresets: { mount: async (_ctx, preset) => assert.equal(preset, 'standard') },
     workspaceRegistry: {
+      resolveBySession, deleteSession,
       unarchiveSession: async sessionId => unarchivedSessionIds.push(sessionId),
       resolveByPath: async () => ({ attachSession: async id => attachedSessionIds.push(id) }),
     },
     agents: {
-      get: id => !coldParent && id === parent.id ? parent : childHandle?.agent.id === id ? childHandle.agent : undefined,
+      get: id => restored && id === retainedSide.id ? restored : !coldParent && id === parent.id ? parent : childHandle?.agent.id === id ? childHandle.agent : undefined,
       create: async options => {
         const childCtx = {
           systemPrompt: { section: section => registrations.sections.push(section) },
@@ -176,4 +177,65 @@ test('delete failure still closes the pane contract and reports retained data', 
   assert.equal(closed.deleted, false)
   assert.match(closed.warning, /已关闭并保留数据/)
   assert.equal(run.child().disposed, true)
+})
+
+test('side follows parent workspace identity even when paths overlap', async () => {
+  const attached = []
+  const run = fixture({ resolveBySession: id => id === 'main-session'
+    ? { attachSession: async child => attached.push(child) } : undefined })
+  const opened = await run.call('sideChat.open', { parentSessionId: 'main-session' })
+  assert.deepEqual(attached, [opened.sessionId])
+  assert.deepEqual(run.attachedSessionIds, [])
+})
+
+test('retained sides keep their workspace and do not attach again', async () => {
+  const run = fixture({ retained: true, resolveBySession: id => {
+    assert.equal(id, 'sidechat-retained')
+    return { attachSession: () => assert.fail('already attached') }
+  } })
+  assert.equal((await run.call('sideChat.open', { parentSessionId: 'main-session' })).resumed, true)
+})
+
+test('Web-restored sides regain parent context without taking ownership of the host agent', async () => {
+  const tools = new Map()
+  const sections = new Set()
+  const restored = {
+    id: 'sidechat-retained',
+    session: { header: { id: 'sidechat-retained', agentPreset: 'standard' } },
+    ctx: {
+      tools: {
+        get: name => tools.get(name),
+        register(tool) {
+          assert.equal(tools.size, 0)
+          tools.set(tool.name, tool)
+          return () => tools.delete(tool.name)
+        },
+      },
+      systemPrompt: { section(value) { sections.add(value); return () => sections.delete(value) } },
+    },
+    dispose: () => assert.fail('host owns this agent'),
+  }
+  const run = fixture({ restored, retained: true, modern: true })
+  for (const mode of ['keep', 'delete']) {
+    for (let i = 0; i < 2; i++) await run.call('sideChat.open', { parentSessionId: 'main-session' })
+    assert.equal(sections.size, 1)
+    assert.match((await tools.get('side_chat_context').execute({ query: 'fact' })).context, /main fact/)
+    const result = await run.call('sideChat.close', { sessionId: restored.id, mode })
+    assert.equal(result.deleted, false)
+    assert.equal(tools.size + sections.size, 0)
+  }
+})
+
+test('native deletion releases our writer first and respects refusal without unlinking', async () => {
+  for (const allowed of [true, false]) {
+    const run = fixture({ modern: true, deleteSession: async id => {
+      assert.equal(run.child().disposed, true)
+      if (!allowed) throw new Error('locked')
+      return [id]
+    } })
+    const { sessionId } = await run.call('sideChat.open', { parentSessionId: 'main-session' })
+    const result = await run.call('sideChat.close', { sessionId, mode: 'delete' })
+    assert.equal(result.deleted, allowed)
+    if (!allowed) assert.match(result.warning, /locked/)
+  }
 })
