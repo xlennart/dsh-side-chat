@@ -24,7 +24,6 @@ test('public npm identity and bundle resolution use the same scoped package', as
   const plugin = registration.factory(() => ({}))
   assert.ok(!plugin.inject.includes('timer'), 'DSH 0.4 Web does not provide timer')
   assert.ok(plugin.inject.includes('connection'))
-  assert.ok(pkg.engines.dsh.split(' || ').includes('0.4.0-rc.1'))
   assert.equal(registration?.id, pkg.name, 'the real browser module id must match the package boot roster')
 })
 
@@ -47,4 +46,14 @@ test('formal package composes exact authenticated API routes with a legacy fallb
   assert.match(host, /已关闭并保留数据/)
   assert.equal(pkg.peerDependencies['dsh-better-sidebar'], '>=0.24.1 <0.25.0')
   assert.equal(pkg.peerDependenciesMeta['dsh-better-sidebar'].optional, true)
+})
+
+test('package and lockfile agree on the supported DSH 0.4 releases', async () => {
+  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
+  const lock = JSON.parse(await readFile(new URL('../package-lock.json', import.meta.url), 'utf8'))
+  assert.equal(lock.packages[''].version, pkg.version)
+  assert.equal(lock.packages[''].engines.dsh, pkg.engines.dsh)
+  for (const version of ['0.4.0-rc.1', '0.4.0-rc.2']) {
+    assert.ok(pkg.engines.dsh.split(' || ').includes(version), version)
+  }
 })

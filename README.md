@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="release/dsh-side-chat-1.2.4.tgz"><img alt="Version 1.2.4" src="https://img.shields.io/badge/version-1.2.4-2563eb?style=flat-square"></a>
+  <a href="release/dsh-side-chat-1.2.5.tgz"><img alt="Version 1.2.5" src="https://img.shields.io/badge/version-1.2.5-2563eb?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-111827?style=flat-square"></a>
   <img alt="Tests 42 passing" src="https://img.shields.io/badge/tests-42%20passing-16a34a?style=flat-square">
   <img alt="DeepSeek Harness plugin" src="https://img.shields.io/badge/DeepSeek%20Harness-plugin-0ea5e9?style=flat-square">
@@ -33,7 +33,7 @@
 
 ## 先看这里
 
-- **想直接使用：** 下载 [`release/dsh-side-chat-1.2.4.tgz`](release/dsh-side-chat-1.2.4.tgz)，按下方命令安装。
+- **想直接使用：** 下载 [`release/dsh-side-chat-1.2.5.tgz`](release/dsh-side-chat-1.2.5.tgz)，按下方命令安装。
 - **想参与开发：** 克隆仓库后运行 `npm test`，它会构建插件并执行全部回归测试。
 - **它解决什么：** 在不离开主会话的情况下，打开一个可以独立提问、调用工具和修改工作区的原生 DSH 会话。
 - **最重要的边界：** 主会话与侧聊共享工作区，但 transcript 相互独立；侧聊不会自动复制整段主对话。
@@ -54,7 +54,7 @@
 
 要求：Node.js 24.9 或更高版本，以及能够加载 Web 插件的 DeepSeek Harness。
 
-本次适配目标为 DSH `0.4.0-rc.1`（预发布版）；验证范围见[兼容性记录](docs/compatibility/dsh-0.4.0-rc.1.md)。
+本次适配目标为 DSH `0.4.0-rc.2`（预发布版）；验证范围见[兼容性记录](docs/compatibility/dsh-0.4.0-rc.2.md)。
 
 推荐通过 npm 的作用域包安装和升级：
 
@@ -68,17 +68,17 @@ dsh plugin --profile web update @xlennart/dsh-side-chat
 可直接安装固定版本的 GitHub Release URL，无需先手动下载，也不会执行源码构建：
 
 ```powershell
-dsh plugin --profile web add https://github.com/xlennart/dsh-side-chat/releases/download/v1.2.4/dsh-side-chat-1.2.4.tgz --ignore-scripts
+dsh plugin --profile web add https://github.com/xlennart/dsh-side-chat/releases/download/v1.2.5/dsh-side-chat-1.2.5.tgz --ignore-scripts
 ```
 
 也提供 [GitHub Releases](https://github.com/xlennart/dsh-side-chat/releases/latest) 安装包。npm 上无作用域的 `dsh-side-chat` 属于其他作者，并非本仓库插件；本项目的 npm 名称是 `@xlennart/dsh-side-chat`。也可以下载包后从本地安装：
 
 ```powershell
 # 从 GitHub Release 下载后：
-dsh plugin --profile web add .\dsh-side-chat-1.2.4.tgz
+dsh plugin --profile web add .\dsh-side-chat-1.2.5.tgz
 
 # 或使用仓库内副本：
-dsh plugin --profile web add .\release\dsh-side-chat-1.2.4.tgz
+dsh plugin --profile web add .\release\dsh-side-chat-1.2.5.tgz
 ```
 
 从希望 Agent 操作的工程目录启动 DSH：
@@ -198,7 +198,7 @@ release/              可直接安装的预构建插件包
 升级 GitHub Release 安装时，重新添加目标版本的 URL 或本地安装包，然后重启 DSH Web。不要对 tgz 安装运行 registry 的 `update dsh-side-chat`：它不会获取本仓库的新 Release，且 npm 的同名包属于其他项目。
 
 ```powershell
-dsh plugin --profile web add https://github.com/xlennart/dsh-side-chat/releases/download/v1.2.4/dsh-side-chat-1.2.4.tgz --ignore-scripts
+dsh plugin --profile web add https://github.com/xlennart/dsh-side-chat/releases/download/v1.2.5/dsh-side-chat-1.2.5.tgz --ignore-scripts
 ```
 
 卸载插件：

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.5 (2026-12-31)
+
+- Add DSH 0.4.0-rc.2 to the supported Web versions while retaining 0.4.0-rc.1. No compatibility exemption is required.
+- Check the package and lockfile against both release candidates.
+
 ## 1.2.4 (2026-12-28)
 
 - Support DSH 0.4.0-rc.1 without a version exemption. Use a cancellable browser timeout so Web can activate Side Chat without the timer service.
